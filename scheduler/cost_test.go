@@ -12,3 +12,21 @@ func TestCapacityCost(t *testing.T) {
         t.Fatal("zero price accepted")
     }
 }
+
+
+func TestCompareCost(t *testing.T) {
+    nodes := []Node{{ID:"a", CPUCores:4, MemoryMiB:4}, {ID:"b", CPUCores:4, MemoryMiB:4}}
+    jobs := []Prioritized{
+        {Workload:Workload{ID:"x", CPUCores:1, MemoryMiB:1}},
+        {Workload:Workload{ID:"y", CPUCores:1, MemoryMiB:1}},
+    }
+    got, err := CompareCost(nodes, jobs, 100)
+    if err != nil || got.BinPack.Placed != 2 || got.Spread.Placed != 2 {
+        t.Fatalf("invalid comparison: %+v %v", got, err)
+    }
+    if got.BinPack.Cost.HourlyMicros != 100 || got.Spread.Cost.HourlyMicros != 200 {
+        t.Fatalf("unexpected costs: %+v", got)
+    }
+    if nodes[0].UsedCPU != 0 || jobs[0].Workload.ID != "x" {t.Fatal("mutated inputs")}
+    if _, err := CompareCost(nodes, jobs, 0); err == nil {t.Fatal("accepted zero price")}
+}
