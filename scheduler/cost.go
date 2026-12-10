@@ -1,6 +1,11 @@
 package scheduler
 
-import "errors"
+import (
+    "crypto/sha256"
+    "encoding/hex"
+    "encoding/json"
+    "errors"
+)
 
 // CapacityCost is an assumption-based estimate, not a cloud bill.
 type CapacityCost struct {
@@ -77,4 +82,20 @@ func ReviewScenario(nodes []Node, jobs []Prioritized, profile ScenarioProfile) (
         return s.Cost.HourlyMicros <= profile.MaxHourlyMicros && s.Pending <= profile.MaxPending
     }
     return ScenarioReview{profile, comparison, passes(comparison.BinPack), passes(comparison.Spread)}, nil
+}
+
+
+// ScenarioEvidence binds ordered inputs and simulated outcomes to a local digest.
+func ScenarioEvidence(nodes []Node, jobs []Prioritized, profile ScenarioProfile) (ScenarioReview, string, error) {
+    review, err := ReviewScenario(nodes, jobs, profile)
+    if err != nil { return ScenarioReview{}, "", err }
+    raw, err := json.Marshal(struct {
+        SchemaVersion int
+        Nodes []Node
+        Jobs []Prioritized
+        Review ScenarioReview
+    }{1, nodes, jobs, review})
+    if err != nil { return ScenarioReview{}, "", err }
+    digest := sha256.Sum256(raw)
+    return review, hex.EncodeToString(digest[:]), nil
 }
