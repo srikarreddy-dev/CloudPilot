@@ -48,3 +48,33 @@ func CompareCost(nodes []Node, jobs []Prioritized, hourlyMicros uint64) (CostCom
         Spread: ScenarioCost{b, len(spread.Placements), len(spread.Pending)},
     }, nil
 }
+
+
+// ScenarioProfile uses the same explicit price and limits for both strategies.
+type ScenarioProfile struct {
+    SchemaVersion int
+    Revision int
+    HourlyMicros uint64
+    MaxHourlyMicros uint64
+    MaxPending int
+}
+
+type ScenarioReview struct {
+    Profile ScenarioProfile
+    Comparison CostComparison
+    BinPackPassed bool
+    SpreadPassed bool
+}
+
+func ReviewScenario(nodes []Node, jobs []Prioritized, profile ScenarioProfile) (ScenarioReview, error) {
+    if profile.SchemaVersion != 1 || profile.Revision < 1 || profile.HourlyMicros == 0 ||
+        profile.MaxPending < 0 {
+        return ScenarioReview{}, errors.New("invalid scenario profile")
+    }
+    comparison, err := CompareCost(nodes, jobs, profile.HourlyMicros)
+    if err != nil { return ScenarioReview{}, err }
+    passes := func(s ScenarioCost) bool {
+        return s.Cost.HourlyMicros <= profile.MaxHourlyMicros && s.Pending <= profile.MaxPending
+    }
+    return ScenarioReview{profile, comparison, passes(comparison.BinPack), passes(comparison.Spread)}, nil
+}

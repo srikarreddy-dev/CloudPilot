@@ -44,3 +44,7 @@ No LICENSE file is currently present and the README does not declare reuse right
 ## Strategy cost comparison preview
 
 Call `scheduler.CompareCost(nodes, jobs, hourlyMicros)` to compare BinPack and Spread on the same inputs. Both results report active-node hourly cost, placed count and pending count. Compare completion before interpreting cost differences. A cheaper incomplete scenario is not automatically preferable. The uniform price is a user assumption; no cloud resources are provisioned and idle-node charges are not modeled.
+
+## Versioned scenario profile (local collaboration preview)
+
+Use `scheduler.ReviewScenario(nodes, jobs, scheduler.ScenarioProfile{SchemaVersion:1, Revision:2, HourlyMicros:100, MaxHourlyMicros:200, MaxPending:0})`. Both strategies are evaluated against the same cost and pending-work limits. Reports retain the typed assumptions and strategy outcomes. Store them in a reviewed source revision. These are simulations, not provisioning or actual cloud billing.

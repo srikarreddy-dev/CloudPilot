@@ -30,3 +30,20 @@ func TestCompareCost(t *testing.T) {
     if nodes[0].UsedCPU != 0 || jobs[0].Workload.ID != "x" {t.Fatal("mutated inputs")}
     if _, err := CompareCost(nodes, jobs, 0); err == nil {t.Fatal("accepted zero price")}
 }
+
+
+func TestScenarioProfile(t *testing.T) {
+    nodes := []Node{{ID:"a", CPUCores:4, MemoryMiB:4}, {ID:"b", CPUCores:4, MemoryMiB:4}}
+    jobs := []Prioritized{
+        {Workload:Workload{ID:"x", CPUCores:1, MemoryMiB:1}},
+        {Workload:Workload{ID:"y", CPUCores:1, MemoryMiB:1}},
+    }
+    profile := ScenarioProfile{SchemaVersion:1, Revision:2, HourlyMicros:100, MaxHourlyMicros:100, MaxPending:0}
+    report, err := ReviewScenario(nodes, jobs, profile)
+    if err != nil || !report.BinPackPassed || report.SpreadPassed {t.Fatal(report,err)}
+    profile.MaxHourlyMicros=200
+    report,err=ReviewScenario(nodes,jobs,profile)
+    if err!=nil||!report.BinPackPassed||!report.SpreadPassed {t.Fatal(report,err)}
+    profile.Revision=0
+    if _,err:=ReviewScenario(nodes,jobs,profile);err==nil {t.Fatal("invalid revision accepted")}
+}
