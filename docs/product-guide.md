@@ -20,7 +20,7 @@ Call `scheduler.EstimateCost(result, hourlyMicros)` using the scheduler Result a
 | Edition | Scope | Release requirement |
 |---|---|---|
 | Community | Existing documented core | Publicly viewable; reuse rights not established |
-| Pro | Uniform simulated capacity-cost estimates; Scenario comparisons, explicit price units, workload metadata and report exports | Preview implemented; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
+| Pro | Uniform simulated capacity-cost estimates and strategy comparisons; explicit pricing metadata and report exports | Preview implemented; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
 | Team | Shared scenario registry, versioned assumptions and approvals | Planned; demonstrate scope isolation, authorized collaboration, configuration history and conflict handling |
 | Enterprise | Controlled live integration, least privilege, audit retention and independent validation against real workloads | Planned; threat model, least privilege, recovery/retention tests, independent review and support terms |
 | Commercial/OEM | Support, integration and separately negotiated add-ons | Not offered; ownership, dependency and written agreement review required |
@@ -40,3 +40,7 @@ No LICENSE file is currently present and the README does not declare reuse right
 - [ ] Complete Team and Enterprise isolation, governance and audit controls.
 - [ ] Publish versioned artifacts, user/administrator guides and upgrade/rollback notes.
 - [ ] Independently review release and document support/security contact arrangements.
+
+## Strategy cost comparison preview
+
+Call `scheduler.CompareCost(nodes, jobs, hourlyMicros)` to compare BinPack and Spread on the same inputs. Both results report active-node hourly cost, placed count and pending count. Compare completion before interpreting cost differences. A cheaper incomplete scenario is not automatically preferable. The uniform price is a user assumption; no cloud resources are provisioned and idle-node charges are not modeled.
