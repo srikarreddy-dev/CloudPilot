@@ -19,3 +19,32 @@ func EstimateCost(result Result, hourlyMicros uint64) (CapacityCost, error) {
     }
     return CapacityCost{count, uint64(count)*hourlyMicros}, nil
 }
+
+
+// ScenarioCost retains placement outcomes so cheaper but incomplete scenarios are visible.
+type ScenarioCost struct {
+    Cost CapacityCost
+    Placed int
+    Pending int
+}
+
+type CostComparison struct {
+    BinPack ScenarioCost
+    Spread ScenarioCost
+}
+
+// CompareCost uses the same workload and price assumption for both strategies.
+func CompareCost(nodes []Node, jobs []Prioritized, hourlyMicros uint64) (CostComparison, error) {
+    bin, err := SchedulePriority(nodes, jobs, BinPack)
+    if err != nil { return CostComparison{}, err }
+    spread, err := SchedulePriority(nodes, jobs, Spread)
+    if err != nil { return CostComparison{}, err }
+    a, err := EstimateCost(bin, hourlyMicros)
+    if err != nil { return CostComparison{}, err }
+    b, err := EstimateCost(spread, hourlyMicros)
+    if err != nil { return CostComparison{}, err }
+    return CostComparison{
+        BinPack: ScenarioCost{a, len(bin.Placements), len(bin.Pending)},
+        Spread: ScenarioCost{b, len(spread.Placements), len(spread.Pending)},
+    }, nil
+}
