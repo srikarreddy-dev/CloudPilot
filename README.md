@@ -1,5 +1,9 @@
 # CloudPilot
 
+## v0.4.0 milestone
+
+ScaleOut retries deterministic priority placement with fresh template nodes up to a configured limit. It models batch capacity planning, not live Kubernetes autoscaling or scale-in.
+
 ## v0.3.0 milestone
 
 SchedulePriority sorts workloads by descending priority then ID; SimulateFailure recomputes placement on surviving nodes from the original capacities. This is a full what-if replan, not live migration or preemption.
