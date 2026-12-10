@@ -47,3 +47,17 @@ func TestScenarioProfile(t *testing.T) {
     profile.Revision=0
     if _,err:=ReviewScenario(nodes,jobs,profile);err==nil {t.Fatal("invalid revision accepted")}
 }
+
+
+func TestScenarioEvidence(t *testing.T) {
+    nodes := []Node{{ID:"a", CPUCores:4, MemoryMiB:4}, {ID:"b", CPUCores:4, MemoryMiB:4}}
+    jobs := []Prioritized{{Workload:Workload{ID:"x", CPUCores:1, MemoryMiB:1}}}
+    profile := ScenarioProfile{SchemaVersion:1, Revision:2, HourlyMicros:100, MaxHourlyMicros:200}
+    _, digest, err := ScenarioEvidence(nodes,jobs,profile)
+    if err!=nil||len(digest)!=64 {t.Fatal(digest,err)}
+    _, same, err := ScenarioEvidence(nodes,jobs,profile)
+    if err!=nil||same!=digest {t.Fatal(same,err)}
+    jobs[0].Workload.ID="y"
+    _, changed, err := ScenarioEvidence(nodes,jobs,profile)
+    if err!=nil||changed==digest {t.Fatal(changed,err)}
+}

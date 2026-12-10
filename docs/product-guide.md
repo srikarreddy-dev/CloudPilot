@@ -48,3 +48,7 @@ Call `scheduler.CompareCost(nodes, jobs, hourlyMicros)` to compare BinPack and S
 ## Versioned scenario profile (local collaboration preview)
 
 Use `scheduler.ReviewScenario(nodes, jobs, scheduler.ScenarioProfile{SchemaVersion:1, Revision:2, HourlyMicros:100, MaxHourlyMicros:200, MaxPending:0})`. Both strategies are evaluated against the same cost and pending-work limits. Reports retain the typed assumptions and strategy outcomes. Store them in a reviewed source revision. These are simulations, not provisioning or actual cloud billing.
+
+## Audit evidence preview
+
+Use `scheduler.ScenarioEvidence(nodes, jobs, profile)` to bind ordered scenario inputs, policy and simulated outcomes to a SHA-256 digest over Go JSON encoding. Workload IDs and assumptions are bound; store the digest independently. No live billing, provisioning, signature or immutable audit storage.
