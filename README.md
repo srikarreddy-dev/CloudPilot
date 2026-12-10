@@ -1,5 +1,9 @@
 # CloudPilot
 
+## v0.9.0 development preview
+
+Fixed-placement priority admission/preemption simulation, utilization metrics, strategy comparison and measured synthetic scheduling benchmark. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+
 ## v0.4.0 milestone
 
 ScaleOut retries deterministic priority placement with fresh template nodes up to a configured limit. It models batch capacity planning, not live Kubernetes autoscaling or scale-in.

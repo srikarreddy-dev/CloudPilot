@@ -48,7 +48,7 @@ const (
 
 func labelsMatch(node Node, required map[string]string) bool {
 	for key, value := range required {
-		if node.Labels[key] != value { return false }
+		if actual,ok:=node.Labels[key];!ok||actual!=value { return false }
 	}
 	return true
 }
