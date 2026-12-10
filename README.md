@@ -1,5 +1,9 @@
 # CloudPilot
 
+## v0.3.0 milestone
+
+SchedulePriority sorts workloads by descending priority then ID; SimulateFailure recomputes placement on surviving nodes from the original capacities. This is a full what-if replan, not live migration or preemption.
+
 An educational resource-placement simulator in Go. It models CPU and memory requests, deterministic bin-packing/spreading, required node labels and anti-affinity groups.
 
 ## Run
