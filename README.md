@@ -1,18 +1,19 @@
 # CloudPilot
 
-An educational resource-placement simulator in Go. It models CPU and memory requests and compares deterministic bin-packing and spreading strategies.
+An educational resource-placement simulator in Go. It models CPU and memory requests, deterministic bin-packing/spreading, required node labels and anti-affinity groups.
 
 ## Run
 
     go run ./cmd/cloudpilot
     go test -race ./...
 
-## v0.1.0
+## v0.2.0
 
 - CPU and memory fit checks; no overcommit.
-- BinPack prefers the most utilized feasible node.
-- Spread prefers the least utilized feasible node.
-- Stable node-ID tie-breaking and input validation.
-- Pending workload explanations and immutable caller inputs.
+- BinPack and Spread heuristics with stable tie-breaking.
+- Required node-label selectors.
+- Anti-affinity groups place at most one workload from a group on each node.
+- Explicit pending reasons when constraints or capacity prevent placement.
+- Caller input is not mutated.
 
-This is a scheduling simulator, not a Kubernetes controller or cloud provisioning tool. It has no live cluster integration, topology constraints, autoscaling, preemption, persistence, or failure recovery. The combined utilization score is an educational heuristic, not an optimal scheduler.
+This is a scheduling simulator, not a Kubernetes controller or cloud provisioning tool. It has no live cluster integration, topology-aware scoring, autoscaling, preemption, persistence, node health or failure recovery. The combined utilization score is an educational heuristic, not an optimal scheduler.

@@ -38,3 +38,19 @@ func TestNoOvercommit(t *testing.T) {
 	if result.Nodes[0].UsedCPU > result.Nodes[0].CPUCores || result.Nodes[0].UsedMemoryMiB > result.Nodes[0].MemoryMiB { t.Fatal("resource overcommit") }
 	if len(result.Pending) != 1 { t.Fatalf("expected one pending workload: %+v", result) }
 }
+
+func TestRequiredLabelsAndAntiAffinity(t *testing.T) {
+	nodes := []Node{
+		{ID:"a", CPUCores:8, MemoryMiB:8192, Labels:map[string]string{"zone":"east","disk":"ssd"}},
+		{ID:"b", CPUCores:8, MemoryMiB:8192, Labels:map[string]string{"zone":"west","disk":"ssd"}},
+	}
+	workloads := []Workload{
+		{ID:"api-1", CPUCores:1, MemoryMiB:512, RequiredLabels:map[string]string{"zone":"east"}, AntiAffinityGroup:"api"},
+		{ID:"api-2", CPUCores:1, MemoryMiB:512, RequiredLabels:map[string]string{"zone":"east"}, AntiAffinityGroup:"api"},
+		{ID:"db", CPUCores:1, MemoryMiB:512, RequiredLabels:map[string]string{"disk":"hdd"}},
+	}
+	result, err := Schedule(nodes, workloads, BinPack)
+	if err != nil { t.Fatal(err) }
+	if len(result.Placements) != 1 || len(result.Pending) != 2 { t.Fatalf("unexpected constrained placement: %+v", result) }
+	if result.Pending[0].Reason == "" { t.Fatal("pending reason should be explicit") }
+}

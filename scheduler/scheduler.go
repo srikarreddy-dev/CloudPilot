@@ -12,12 +12,15 @@ type Node struct {
 	MemoryMiB int64
 	UsedCPU int64
 	UsedMemoryMiB int64
+	Labels map[string]string
 }
 
 type Workload struct {
 	ID string
 	CPUCores int64
 	MemoryMiB int64
+	RequiredLabels map[string]string
+	AntiAffinityGroup string
 }
 
 type Placement struct {
@@ -43,6 +46,13 @@ const (
 	Spread Strategy = "spread"
 )
 
+func labelsMatch(node Node, required map[string]string) bool {
+	for key, value := range required {
+		if node.Labels[key] != value { return false }
+	}
+	return true
+}
+
 func Schedule(nodes []Node, workloads []Workload, strategy Strategy) (Result, error) {
 	if strategy != BinPack && strategy != Spread { return Result{}, fmt.Errorf("unknown strategy %q", strategy) }
 	copies := append([]Node(nil), nodes...)
@@ -56,6 +66,8 @@ func Schedule(nodes []Node, workloads []Workload, strategy Strategy) (Result, er
 		copies[i] = n
 	}
 	seenWorkloads := map[string]bool{}
+	groups := make([]map[string]bool, len(copies))
+	for i := range groups { groups[i] = make(map[string]bool) }
 	result := Result{Nodes: copies}
 	for _, workload := range workloads {
 		if workload.ID == "" || seenWorkloads[workload.ID] { return Result{}, errors.New("workload IDs must be non-empty and unique") }
@@ -63,7 +75,11 @@ func Schedule(nodes []Node, workloads []Workload, strategy Strategy) (Result, er
 		if workload.CPUCores <= 0 || workload.MemoryMiB <= 0 { return Result{}, fmt.Errorf("workload %s has non-positive resource request", workload.ID) }
 		best := -1
 		bestScore := 0.0
+		constraintCandidate := false
 		for i, node := range result.Nodes {
+			if !labelsMatch(node, workload.RequiredLabels) { continue }
+			if workload.AntiAffinityGroup != "" && groups[i][workload.AntiAffinityGroup] { continue }
+			constraintCandidate = true
 			if workload.CPUCores > node.CPUCores-node.UsedCPU || workload.MemoryMiB > node.MemoryMiB-node.UsedMemoryMiB { continue }
 			cpu := float64(node.UsedCPU+workload.CPUCores) / float64(node.CPUCores)
 			mem := float64(node.UsedMemoryMiB+workload.MemoryMiB) / float64(node.MemoryMiB)
@@ -74,11 +90,14 @@ func Schedule(nodes []Node, workloads []Workload, strategy Strategy) (Result, er
 			}
 		}
 		if best < 0 {
-			result.Pending = append(result.Pending, Pending{WorkloadID: workload.ID, Reason: "no node has sufficient remaining CPU and memory"})
+			reason := "no node has sufficient remaining CPU and memory"
+			if !constraintCandidate { reason = "no node satisfies required labels and anti-affinity constraints" }
+			result.Pending = append(result.Pending, Pending{WorkloadID: workload.ID, Reason: reason})
 			continue
 		}
 		result.Nodes[best].UsedCPU += workload.CPUCores
 		result.Nodes[best].UsedMemoryMiB += workload.MemoryMiB
+		if workload.AntiAffinityGroup != "" { groups[best][workload.AntiAffinityGroup] = true }
 		result.Placements = append(result.Placements, Placement{WorkloadID: workload.ID, NodeID: result.Nodes[best].ID})
 	}
 	sort.Slice(result.Placements, func(i, j int) bool { return result.Placements[i].WorkloadID < result.Placements[j].WorkloadID })
