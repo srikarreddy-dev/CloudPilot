@@ -1,31 +1,36 @@
 # CloudPilot
 
-## v0.9.0 development preview
+**A Go resource-placement and scheduling simulator.**  
+**Version:** 1.0.0-rc.1 · **Status:** Release candidate, not a live cluster controller.
 
-Fixed-placement priority admission/preemption simulation, utilization metrics, strategy comparison and measured synthetic scheduling benchmark. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+CloudPilot models CPU and memory placement, deterministic bin-packing and spreading, label constraints, anti-affinity, priority ordering, scale-out planning and simulated preemption.
 
-## v0.4.0 milestone
+## Capabilities
 
-ScaleOut retries deterministic priority placement with fresh template nodes up to a configured limit. It models batch capacity planning, not live Kubernetes autoscaling or scale-in.
+- CPU and memory fit checks without overcommit.
+- BinPack and Spread heuristics with deterministic tie-breaking.
+- Required node-label selectors and anti-affinity groups.
+- Priority scheduling and failure what-if replanning.
+- Fixed-placement admission simulation that evicts only lower-priority jobs.
+- Bounded scale-out planning and CPU/memory utilization comparisons.
 
-## v0.3.0 milestone
+## Quick start
 
-SchedulePriority sorts workloads by descending priority then ID; SimulateFailure recomputes placement on surviving nodes from the original capacities. This is a full what-if replan, not live migration or preemption.
+Requires Go 1.22+.
 
-An educational resource-placement simulator in Go. It models CPU and memory requests, deterministic bin-packing/spreading, required node labels and anti-affinity groups.
+\`\`\`bash
+go test -race ./...
+go vet ./...
+go run ./cmd/cloudpilot
+go test -run '^$' -bench BenchmarkCompare -benchtime=20x ./scheduler
+\`\`\`
 
-## Run
+## Architecture and limits
 
-    go run ./cmd/cloudpilot
-    go test -race ./...
+All operations are in-memory simulations. Admission/preemption reports hypothetical victims and does not evict real workloads. Scale-out creates simulated template nodes; it does not provision cloud resources. The algorithms are deterministic greedy heuristics, not globally optimal placement. There is no Kubernetes API integration, migration, persistent state, live health monitoring or production autoscaling.
 
-## v0.2.0
+See [v0.9 implementation notes](docs/v0.9.md) and the [v1.0 release gate](docs/v1.0-release-checklist.md).
 
-- CPU and memory fit checks; no overcommit.
-- BinPack and Spread heuristics with stable tie-breaking.
-- Required node-label selectors.
-- Anti-affinity groups place at most one workload from a group on each node.
-- Explicit pending reasons when constraints or capacity prevent placement.
-- Caller input is not mutated.
+## License status
 
-This is a scheduling simulator, not a Kubernetes controller or cloud provisioning tool. It has no live cluster integration, topology-aware scoring, autoscaling, preemption, persistence, node health or failure recovery. The combined utilization score is an educational heuristic, not an optimal scheduler.
+No LICENSE file or SPDX license is currently declared. Do not assume reuse or redistribution rights until the maintainer chooses and records a license.
