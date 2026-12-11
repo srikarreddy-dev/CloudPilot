@@ -52,3 +52,7 @@ Use `scheduler.ReviewScenario(nodes, jobs, scheduler.ScenarioProfile{SchemaVersi
 ## Audit evidence preview
 
 Use `scheduler.ScenarioEvidence(nodes, jobs, profile)` to bind ordered scenario inputs, policy and simulated outcomes to a SHA-256 digest over Go JSON encoding. Workload IDs and assumptions are bound; store the digest independently. No live billing, provisioning, signature or immutable audit storage.
+
+## Release source inventory
+
+Run `python3 tools/release_inventory.py > /tmp/source-inventory.json` from a clean repository root and `python3 tools/release_inventory.py --verify /tmp/source-inventory.json` against the same revision. CI tests the inventory tool and archives a bounded, deterministic manifest of tracked regular files, Git blob IDs and SHA-256 hashes of checkout bytes. Dirty tracked files and unsupported file types fail closed; untracked files are intentionally excluded. This requires a trusted checkout with no concurrent writer, and line-ending conversion can change hashes. It is a source inventory, not a dependency SBOM, signed provenance, reproducible binary build or security certification. Retain the manifest independently.
